@@ -156,7 +156,7 @@
   function celebrate(d, id) {
     var p = d.players[id]; if (!p) return;
     var el = document.getElementById('celebrate');
-    var colors = ['#FCBF16', '#F49E6E', '#FFFFFF', '#3E9B6B', '#F8A951'];
+    var colors = ['#F5B700', '#E0338C', '#FFFFFF', '#8E3FD1', '#D6248F'];
     var conf = '';
     for (var i = 0; i < 70; i++) {
       conf += '<span class="conf" style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + colors[i % 5] +
@@ -204,7 +204,7 @@
 
   function renderView(fresh) {
     var el = document.getElementById('view'); if (!el) return;
-    document.getElementById('err').innerHTML = store.error ? '<div class="mode" style="background:#FBE3D6;color:#6E2405">Could not reach the server: ' + esc(store.error) + '</div>' : '';
+    document.getElementById('err').innerHTML = store.error ? '<div class="mode" style="background:#F3E6FA;color:#2A0F3F">Could not reach the server: ' + esc(store.error) + '</div>' : '';
     if (!store.loaded) { el.innerHTML = '<p class="muted">Loading…</p>'; return; }
     var r = route(), d = D(), now = Date.now();
     if (r === 'control') return renderControl(el, d, now, fresh);
@@ -279,7 +279,7 @@
       var p = d.players[c.id]; if (!p) return '';
       var ph = store.photos[c.id] ? '<img src="' + store.photos[c.id] + '" alt="' + esc(p.name) + '">' : '<span class="ini">' + esc(initials(p.name)) + '</span>';
       return '<div class="champ"><div class="ph">' + ph + '</div><div class="info"><div class="lb">Summit Champion #' + (i + 1) + '</div><div class="nm">' + esc(p.name) +
-        '</div><div class="small" style="color:#CFE3D8">' + clock(c.at) + '</div></div></div>';
+        '</div><div class="small" style="color:#E9D9F5">' + clock(c.at) + '</div></div></div>';
     }).join('');
     if (slots) for (var i = d.champions.length; i < S.maxWinners; i++) html += '<div class="slot"><b>#' + (i + 1) + '</b>Your photo here.<br>Win ' + S.streakTarget + ' straight on The Summit.</div>';
     return html ? '<div class="champs">' + html + '</div>' : '';
