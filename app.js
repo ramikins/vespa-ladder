@@ -194,7 +194,7 @@
     var s = store.state ? store.state.session : { name: 'Vespa Ladder', date: '' };
     var banner = '';
     if (DEMO) banner = '<div class="mode">Practice mode: changes stay in this browser only' + (NO_KEYS ? ' (add your Supabase keys in config.js to go live)' : '') + '</div>';
-    app.innerHTML = '<header class="top"><div class="top-in"><a class="brand" href="#/" aria-label="Vespa Ladder home"><span class="brand-txt">Vespa Ladder</span>' +
+    app.innerHTML = '<header class="top"><div class="top-in"><a class="brand" href="#/" aria-label="Vespa Ladder home">' + window.LOGO_FULL + '<span class="brand-txt">Vespa Ladder</span>' +
       '</a><div class="session">' + esc(s.name) + '<br>' + esc(prettyDate(s.date)) + '</div><nav class="nav" aria-label="Main">' +
       nav.map(function (n) { return '<a href="#/' + n[0] + '"' + (r === n[0] ? ' class="on" aria-current="page"' : '') + '>' + n[1] + '</a>'; }).join('') +
       '</nav></div></header>' + banner + '<div id="err"></div><main id="view"></main>' +
