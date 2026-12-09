@@ -590,7 +590,7 @@
     if (k === 'courtlevel') run('setCourtLevel', { court: +t.getAttribute('data-c'), level: t.value }, 'Court ' + t.getAttribute('data-c') + ' is now ' + LV[+t.value].label);
     if (k === 'set') {
       var o = {}; o[t.getAttribute('data-k')] = t.type === 'checkbox' ? t.checked : t.value;
-      run('updateSettings', o, 'Saved').then(function () { if (o.name) shell(); });
+      run('updateSettings', o, 'Saved').then(function () { if (o.name || o.date || o.time !== undefined) shell(); });
     }
     if (k === 'photo' && t.files && t.files[0]) {
       toast('Uploading photo…');
