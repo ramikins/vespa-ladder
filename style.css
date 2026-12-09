@@ -232,3 +232,7 @@ body.tv main { max-width: none; padding: 0; }
   main { padding: 14px 12px 30px; }
   .win { min-width: 76px; }
 }
+
+/* Rules page */
+.rules-list { margin: 0; padding-left: 22px; display: grid; gap: 14px; font-size: 16px; line-height: 1.5; }
+.rules-list b { color: var(--green); }

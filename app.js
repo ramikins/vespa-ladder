@@ -190,7 +190,7 @@
   function shell() {
     var r = route();
     document.body.classList.toggle('tv', r === 'tv');
-    var nav = [['board', 'Live'], ['leaderboard', 'Leaderboard'], ['champions', 'Champions'], ['tv', 'TV'], ['control', 'Host']];
+    var nav = [['board', 'Live'], ['leaderboard', 'Leaderboard'], ['champions', 'Champions'], ['rules', 'Rules'], ['tv', 'TV'], ['control', 'Host']];
     var s = store.state ? store.state.session : { name: 'Vespa Ladder', date: '' };
     var banner = '';
     if (DEMO) banner = '<div class="mode">Practice mode: changes stay in this browser only' + (NO_KEYS ? ' (add your Supabase keys in config.js to go live)' : '') + '</div>';
@@ -208,8 +208,21 @@
     if (!store.loaded) { el.innerHTML = '<p class="muted">Loading…</p>'; return; }
     var r = route(), d = D(), now = Date.now();
     if (r === 'control') return renderControl(el, d, now, fresh);
-    var html = r === 'leaderboard' ? viewLeaderboard(d) : r === 'champions' ? viewChampions(d, true) : r === 'tv' ? viewTV(d, now) : viewBoard(d, now);
+    var html = r === 'leaderboard' ? viewLeaderboard(d) : r === 'champions' ? viewChampions(d, true) : r === 'rules' ? viewRules() : r === 'tv' ? viewTV(d, now) : viewBoard(d, now);
     keepRender(el, html);
+  }
+
+  function viewRules() {
+    var items = [
+      ['Come on time', 'Check-in opens at <b>8:00 AM</b>. Be at the courts on time so your group is not held up.'],
+      ['Your level is assigned by the queue', 'The system places you at the level the queue calls for. You may start on <b>Levels 1 to 3</b>. <b>Nobody starts on The Summit</b>; you must earn it.'],
+      ['Champions rest', 'If you have already won <b>5 games in a row on The Summit</b>, you are a champion and rest until the Summit queue is shorter.'],
+      ['Play to 11', 'One game to 11, no deuce. Both scores are required, and the winner must have 11.'],
+      ['Record every score', 'Every game result is recorded. Ask a host if the score on your court looks wrong.'],
+      ['Find your name', 'Check in with your name at the desk. If you are not on the list, ask a host to add you.']
+    ];
+    return '<div class="section card"><div class="sec-head"><h2>Vespa Ladder rules</h2><span class="sub">Please read before you play</span></div>' +
+      '<ol class="rules-list">' + items.map(function (x) { return '<li><b>' + x[0] + '.</b> ' + x[1] + '</li>'; }).join('') + '</ol></div>';
   }
 
   function changed() {
