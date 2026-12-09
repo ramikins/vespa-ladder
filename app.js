@@ -191,11 +191,11 @@
     var r = route();
     document.body.classList.toggle('tv', r === 'tv');
     var nav = [['board', 'Live'], ['leaderboard', 'Leaderboard'], ['champions', 'Champions'], ['rules', 'Rules'], ['tv', 'TV'], ['control', 'Host']];
-    var s = store.state ? store.state.session : { name: 'Vespa Ladder', date: '' };
+    var s = store.state ? store.state.session : { name: 'Vespa Ladder', date: '2026-12-15', time: '8:00 AM – 1:00 PM' };
     var banner = '';
     if (DEMO) banner = '<div class="mode">Practice mode: changes stay in this browser only' + (NO_KEYS ? ' (add your Supabase keys in config.js to go live)' : '') + '</div>';
     app.innerHTML = '<header class="top"><div class="top-in"><a class="brand" href="#/" aria-label="Vespa Ladder home">' + window.LOGO_FULL + '<span class="brand-txt">Vespa Ladder</span>' +
-      '</a><div class="session">' + esc(s.name) + '<br>' + esc(prettyDate(s.date)) + '</div><nav class="nav" aria-label="Main">' +
+      '</a><div class="session">' + esc(prettyDate(s.date)) + (s.time ? '<br>' + esc(s.time) : '') + '</div><nav class="nav" aria-label="Main">' +
       nav.map(function (n) { return '<a href="#/' + n[0] + '"' + (r === n[0] ? ' class="on" aria-current="page"' : '') + '>' + n[1] + '</a>'; }).join('') +
       '</nav></div></header>' + banner + '<div id="err"></div><main id="view"></main>' +
       '<footer class="foot"><div>Vespa Ladder · match control by Court Control.<br>One game to 11, no deuce. Every score is recorded. Winners move up, losers move down, partners shuffle.</div></footer>';
@@ -501,6 +501,7 @@
     return '<div class="section card"><div class="sec-head"><h2>Session</h2></div><div class="form-grid">' +
       '<div class="field"><label for="st-name">Event name</label><input id="st-name" type="text" data-keep="st-name" data-change="set" data-k="name" value="' + esc(s.name) + '"></div>' +
       '<div class="field"><label for="st-date">Date</label><input id="st-date" type="date" data-change="set" data-k="date" value="' + esc(s.date) + '"></div>' +
+      '<div class="field"><label for="st-time">Time</label><input id="st-time" type="text" data-keep="st-time" data-change="set" data-k="time" placeholder="8:00 AM – 1:00 PM" value="' + esc(s.time || '') + '"></div>' +
       '<div class="field"><label for="st-target">Straight Summit wins for a prize</label><input id="st-target" type="number" min="1" max="20" data-change="set" data-k="streakTarget" value="' + S.streakTarget + '"></div>' +
       '<div class="field"><label for="st-max">Number of prizes</label><input id="st-max" type="number" min="0" max="50" data-change="set" data-k="maxWinners" value="' + S.maxWinners + '"></div>' +
       '</div><div class="section" style="display:grid;gap:12px">' +

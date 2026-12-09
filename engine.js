@@ -29,7 +29,7 @@
   }
 
   function defaultState(now) {
-    return { v: 1, seq: 0, session: { name: 'Vespa Ladder', date: isoDate(now) },
+    return { v: 1, seq: 0, session: { name: 'Vespa Ladder', date: '2026-12-15', time: '8:00 AM – 1:00 PM' },
       settings: defaultSettings(), players: [], games: [], off: [] };
   }
 
@@ -291,6 +291,7 @@
       if ('autoFill' in a) S.autoFill = !!a.autoFill;
       if ('name' in a) s.session.name = String(a.name).trim() || 'Vespa Ladder';
       if ('date' in a) s.session.date = a.date;
+      if ('time' in a) s.session.time = String(a.time || '').trim();
       return {};
     },
     newSession: function (s, a, now) {
