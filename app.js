@@ -219,7 +219,7 @@
       ['Scores', 'Levels 1 to 3 play <b>to 11</b>. The Summit plays <b>to 9</b>. No deuce. The winner must have the target score and the other team fewer. Both scores are required and every result is recorded.'],
       ['Moving up and down', 'Winners move <b>up one level</b>. Losers move <b>down one level</b>. The Summit stays on The Summit for winners and drops to Level 3 for losers. Level 1 losers stay on Level 1.'],
       ['Partners', 'Play with the partner the system assigns. You may <b>not</b> be paired with the same player in consecutive games. Only a host may change partners, and only to match the pair that actually played.'],
-      ['Champions', 'Win <b>4 games in a row on The Summit</b> to become a Summit champion. There are 4 champion places. Once you are a champion, you are <b>taken out of the queue</b> to give others a chance.'],
+      ['Champions', 'Win <b>4 games in a row on The Summit</b> to become a Summit champion. There are 4 champion places. Once you are a champion, you are <b>taken out of the queue</b> to give others a chance. A host puts you back in line when the Summit queue is short.'],
       ['Find your name', 'Check in with your name at the desk. If you are not on the list, ask a host to add you.']
     ];
     return '<div class="section card"><div class="sec-head"><h2>Vespa Ladder rules</h2><span class="sub">Please read before you play</span></div>' +
@@ -461,7 +461,7 @@
     var ps = d.list.slice().sort(function (a, b) { return (a.status === 'left') - (b.status === 'left') || a.name.localeCompare(b.name); })
       .filter(function (p) { return !q || p.name.toLowerCase().indexOf(q) >= 0; });
     var rows = ps.map(function (p) {
-      var st = p.status === 'playing' ? 'Court ' + p.court : p.status === 'queue' ? '#' + (d.queues[p.level].indexOf(p.id) + 1) + ' in line · ' + mins(p.queuedAt, now) + 'm' : p.status === 'resting' ? 'Resting' : p.status === 'champion' ? 'Champion · out of line' : 'Left';
+      var st = p.status === 'playing' ? 'Court ' + p.court : p.status === 'queue' ? '#' + (d.queues[p.level].indexOf(p.id) + 1) + ' in line · ' + mins(p.queuedAt, now) + 'm' : p.status === 'resting' ? (p.champion ? 'Champion · resting' : 'Resting') : 'Left';
       var lvl = p.status === 'playing' ? chip(p.level) : '<label class="sr" for="lv-' + p.id + '">Level for ' + esc(p.name) + '</label><select id="lv-' + p.id + '" data-change="setlevel" data-p="' + p.id + '">' +
         [1, 2, 3, 4].map(function (l) { return '<option value="' + l + '"' + (l === p.level ? ' selected' : '') + '>' + LV[l].label + '</option>'; }).join('') + '</select>';
       var acts = p.status === 'playing' ? '' :

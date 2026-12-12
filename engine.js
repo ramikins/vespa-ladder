@@ -48,7 +48,7 @@
     var S = state.settings, byId = {}, list = [];
     state.players.forEach(function (p) {
       var P = { id: p.id, name: p.name, start: p.start, joinedAt: p.joinedAt, readyAt: p.readyAt || 0,
-        resting: !!p.resting, left: !!p.left, override: p.override || null,
+        resting: !!p.resting, left: !!p.left, override: p.override || null, back: !!p.back,
         level: p.start, wins: 0, losses: 0, games: 0, streak: 0, best: 0, lastEnd: 0,
         status: 'queue', game: null, court: null, queuedAt: 0, champion: false, champRank: 0 };
       byId[p.id] = P; list.push(P);
@@ -99,11 +99,12 @@
     });
     var queues = { 1: [], 2: [], 3: [], 4: [] };
     list.forEach(function (P) {
+      // New champions are tagged resting until a host puts them back in line
+      if (P.champion && !P.back) P.resting = true;
       P.queuedAt = Math.max(P.joinedAt, P.readyAt, P.lastEnd);
       if (P.status === 'playing') return;
       if (P.left) P.status = 'left';
       else if (P.resting) P.status = 'resting';
-      else if (P.champion) P.status = 'champion';
       else { P.status = 'queue'; queues[P.level].push(P.id); }
     });
     [1, 2, 3, 4].forEach(function (L) {
@@ -268,7 +269,7 @@
     },
     setResting: function (s, a, now) {
       if (isPlaying(s, a.id)) throw new Error('Finish or replace his game first');
-      var p = findPlayer(s, a.id); p.resting = !!a.resting; if (!a.resting) p.readyAt = now; return {};
+      var p = findPlayer(s, a.id); p.resting = !!a.resting; if (!a.resting) { p.readyAt = now; p.back = true; } return {};
     },
     setLeft: function (s, a, now) {
       if (isPlaying(s, a.id)) throw new Error('Finish or replace his game first');
