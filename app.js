@@ -198,7 +198,7 @@
       '</a><div class="session">' + esc(prettyDate(s.date)) + (s.time ? '<br>' + esc(s.time) : '') + '</div><nav class="nav" aria-label="Main">' +
       nav.map(function (n) { return '<a href="#/' + n[0] + '"' + (r === n[0] ? ' class="on" aria-current="page"' : '') + '>' + n[1] + '</a>'; }).join('') +
       '</nav></div></header>' + banner + '<div id="err"></div><main id="view"></main>' +
-      '<footer class="foot"><div>Vespa Ladder · match control by Court Control.<br>One game to 11, no deuce. Every score is recorded. Winners move up, losers move down, partners shuffle.</div></footer>';
+      '<footer class="foot"><div>Vespa Ladder · match control by Court Control.<br>Levels 1 to 3 play to 11; The Summit plays to 9. No deuce. Every score is recorded. Winners move up, losers move down, partners shuffle.</div></footer>';
     renderView(true);
   }
 
