@@ -19,7 +19,7 @@
 
   function defaultSettings() {
     return {
-      streakTarget: 5,      // straight Summit wins for a prize
+      streakTarget: 4,      // straight Summit wins for a prize
       maxWinners: 4,        // prizes available
       summitOnly: true,     // Summit games only on the Summit court
       autoFill: true,       // call the next group as soon as a court frees
@@ -34,11 +34,12 @@
   }
 
   function clamp(l) { return Math.max(1, Math.min(4, l)); }
-  // Game to 11, no deuce: the winner has exactly 11 and the other team fewer.
-  function checkScores(winner, sa, sb) {
+  // Levels 1–3 play to 11; The Summit plays to 9. No deuce: the winner has exactly the target and the other team fewer.
+  function targetFor(level) { return level === 4 ? 9 : 11; }
+  function checkScores(winner, sa, sb, target) {
     if (sa === null || sb === null) throw new Error('Enter both scores');
     var ws = winner === 'A' ? sa : sb, ls = winner === 'A' ? sb : sa;
-    if (ws !== 11 || ls >= 11) throw new Error('Game is to 11: the winner must have 11 and the other team fewer');
+    if (ws !== target || ls >= target) throw new Error('Game is to ' + target + ': the winner must have ' + target + ' and the other team fewer');
   }
   function pairKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -58,6 +59,10 @@
     var partners = {};
     valid.forEach(function (g) {
       [g.a, g.b].forEach(function (t) { var k = pairKey(t[0], t[1]); partners[k] = (partners[k] || 0) + 1; });
+    });
+    var lastPartner = {};
+    valid.slice().sort(function (a, b) { return a.startedAt - b.startedAt; }).forEach(function (g) {
+      [g.a, g.b].forEach(function (t) { lastPartner[t[0]] = t[1]; lastPartner[t[1]] = t[0]; });
     });
     var champEvents = [];
     finished.forEach(function (g) {
@@ -98,6 +103,7 @@
       if (P.status === 'playing') return;
       if (P.left) P.status = 'left';
       else if (P.resting) P.status = 'resting';
+      else if (P.champion) P.status = 'champion';
       else { P.status = 'queue'; queues[P.level].push(P.id); }
     });
     [1, 2, 3, 4].forEach(function (L) {
@@ -113,7 +119,7 @@
       return { id: c.id, level: c.level, off: off.indexOf(c.id) >= 0, game: g };
     });
     return { players: byId, list: list, queues: queues, courts: courts, champions: champions,
-      finished: finished, active: active, partners: partners, settings: S };
+      finished: finished, active: active, partners: partners, lastPartner: lastPartner, settings: S };
   }
 
   // Starting level for a new player: the level (1–3) where he gets on court soonest.
@@ -140,9 +146,12 @@
   function pairUp(four, d) {
     var opts = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]];
     var scored = opts.map(function (o) {
+      var pairs = [[four[o[0][0]], four[o[0][1]]], [four[o[1][0]], four[o[1][1]]]];
+      // Never the same partner as the player's previous game
+      var bad = pairs.filter(function (p) { return d.lastPartner[p[0]] === p[1]; }).length;
       var c = (d.partners[pairKey(four[o[0][0]], four[o[0][1]])] || 0) + (d.partners[pairKey(four[o[1][0]], four[o[1][1]])] || 0);
-      return { o: o, c: c, r: Math.random() };
-    }).sort(function (a, b) { return (a.c - b.c) || (a.r - b.r); });
+      return { o: o, bad: bad, c: c, r: Math.random() };
+    }).sort(function (a, b) { return (a.bad - b.bad) || (a.c - b.c) || (a.r - b.r); });
     var o = scored[0].o;
     return { a: [four[o[0][0]], four[o[0][1]]], b: [four[o[1][0]], four[o[1][1]]] };
   }
@@ -216,7 +225,7 @@
       if (g.endedAt || g.void) throw new Error('That game is already finished');
       if (a.winner !== 'A' && a.winner !== 'B') throw new Error('Pick the winning team');
       var fsa = score(a.sa), fsb = score(a.sb);
-      checkScores(a.winner, fsa, fsb);
+      checkScores(a.winner, fsa, fsb, targetFor(g.level));
       g.winner = a.winner; g.sa = fsa; g.sb = fsb; g.endedAt = now;
       return { court: g.court };
     },
@@ -226,6 +235,7 @@
       if (a.winner === 'A' || a.winner === 'B') g.winner = a.winner;
       if ('sa' in a) g.sa = score(a.sa);
       if ('sb' in a) g.sb = score(a.sb);
+      if (g.sa !== null && g.sb !== null) checkScores(g.winner, g.sa, g.sb, targetFor(g.level));
       g.edited = true;
       return {};
     },
@@ -311,7 +321,7 @@
     return { state: s, info: info };
   }
 
-  var api = { LEVELS: LEVELS, defaultState: defaultState, derive: derive, run: run, fill: fill,
+  var api = { LEVELS: LEVELS, defaultState: defaultState, derive: derive, run: run, fill: fill, targetFor: targetFor,
     chooseLevel: chooseLevel, isoDate: isoDate, clone: clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ladder = api;

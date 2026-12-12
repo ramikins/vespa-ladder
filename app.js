@@ -215,10 +215,11 @@
   function viewRules() {
     var items = [
       ['Come on time', 'Check-in opens at <b>8:00 AM</b>. Be at the courts on time so your group is not held up.'],
-      ['Your level is assigned by the queue', 'The system places you at the level the queue calls for. You may start on <b>Levels 1 to 3</b>. <b>Nobody starts on The Summit</b>; you must earn it.'],
-      ['Champions rest', 'If you have already won <b>5 games in a row on The Summit</b>, you are a champion and rest until the Summit queue is shorter.'],
-      ['Play to 11', 'One game to 11, no deuce. Both scores are required, and the winner must have 11.'],
-      ['Record every score', 'Every game result is recorded. Ask a host if the score on your court looks wrong.'],
+      ['Your starting level', 'The system places you at the level the queue calls for. You may start on <b>Levels 1 to 3</b>. <b>Nobody starts on The Summit</b>; you must earn it.'],
+      ['Scores', 'Levels 1 to 3 play <b>to 11</b>. The Summit plays <b>to 9</b>. No deuce. The winner must have the target score and the other team fewer. Both scores are required and every result is recorded.'],
+      ['Moving up and down', 'Winners move <b>up one level</b>. Losers move <b>down one level</b>. The Summit stays on The Summit for winners and drops to Level 3 for losers. Level 1 losers stay on Level 1.'],
+      ['Partners', 'Play with the partner the system assigns. You may <b>not</b> be paired with the same player in consecutive games. Only a host may change partners, and only to match the pair that actually played.'],
+      ['Champions', 'Win <b>4 games in a row on The Summit</b> to become a Summit champion. There are 4 champion places. Once you are a champion, you are <b>taken out of the queue</b> to give others a chance.'],
       ['Find your name', 'Check in with your name at the desk. If you are not on the list, ask a host to add you.']
     ];
     return '<div class="section card"><div class="sec-head"><h2>Vespa Ladder rules</h2><span class="sub">Please read before you play</span></div>' +
@@ -423,7 +424,7 @@
         '<div class="court-actions"><button class="btn light small" data-act="court" data-c="' + c.id + '">' + (c.off ? 'Open court' : 'Close court') + '</button></div></div>';
       function row(side, ids) {
         return '<div class="ctl-team"><div class="team"><span class="names">' + team(d, ids) + '</span></div>' +
-          '<input class="score" type="number" inputmode="numeric" min="0" max="11" placeholder="pts" aria-label="Points for ' + team(d, ids) + '" data-keep="s' + side + '-' + g.id + '">' +
+          '<input class="score" type="number" inputmode="numeric" min="0" max="' + (g.level === 4 ? 9 : 11) + '" placeholder="pts" aria-label="Points for ' + team(d, ids) + '" data-keep="s' + side + '-' + g.id + '">' +
           '<button class="btn win" data-act="win" data-g="' + g.id + '" data-w="' + side + '">Won</button></div>';
       }
       var opts = g.a.concat(g.b).map(function (id) { return '<option value="' + id + '">' + nm(d, id) + '</option>'; }).join('');
@@ -460,7 +461,7 @@
     var ps = d.list.slice().sort(function (a, b) { return (a.status === 'left') - (b.status === 'left') || a.name.localeCompare(b.name); })
       .filter(function (p) { return !q || p.name.toLowerCase().indexOf(q) >= 0; });
     var rows = ps.map(function (p) {
-      var st = p.status === 'playing' ? 'Court ' + p.court : p.status === 'queue' ? '#' + (d.queues[p.level].indexOf(p.id) + 1) + ' in line · ' + mins(p.queuedAt, now) + 'm' : p.status === 'resting' ? 'Resting' : 'Left';
+      var st = p.status === 'playing' ? 'Court ' + p.court : p.status === 'queue' ? '#' + (d.queues[p.level].indexOf(p.id) + 1) + ' in line · ' + mins(p.queuedAt, now) + 'm' : p.status === 'resting' ? 'Resting' : p.status === 'champion' ? 'Champion · out of line' : 'Left';
       var lvl = p.status === 'playing' ? chip(p.level) : '<label class="sr" for="lv-' + p.id + '">Level for ' + esc(p.name) + '</label><select id="lv-' + p.id + '" data-change="setlevel" data-p="' + p.id + '">' +
         [1, 2, 3, 4].map(function (l) { return '<option value="' + l + '"' + (l === p.level ? ' selected' : '') + '>' + LV[l].label + '</option>'; }).join('') + '</select>';
       var acts = p.status === 'playing' ? '' :
@@ -606,11 +607,12 @@
     if (a === 'allres') { ui.allResults = true; renderView(false); return; }
     if (a === 'win') {
       var w = b.getAttribute('data-w');
+      var T = game && game.level === 4 ? 9 : 11;
       var ia = document.querySelector('[data-keep="sA-' + g + '"]'), ib = document.querySelector('[data-keep="sB-' + g + '"]');
       var sa = ia ? ia.value : '', sbv = ib ? ib.value : '';
       if (sa === '' || sbv === '') { toast('Enter both scores before tapping Won', true); return; }
       var ws = w === 'A' ? +sa : +sbv, ls = w === 'A' ? +sbv : +sa;
-      if (ws !== 11 || ls >= 11) { toast('Game is to 11: the winner needs 11 and the other team fewer', true); return; }
+      if (ws !== T || ls >= T) { toast('Game is to ' + T + ': the winner needs ' + T + ' and the other team fewer', true); return; }
       var winIds = w === 'A' ? game.a : game.b;
       run('finishGame', { id: g, winner: w, sa: sa, sb: sbv }, function (info) {
         var d2 = D(), msg = team(d2, winIds).replace(/&amp;/g, '&') + ' won on Court ' + game.court + '.';
@@ -675,8 +677,8 @@
     if (a === 'demo-play') {
       var st = store.state, t = Date.now();
       L.derive(st, t).active.forEach(function (x, i) {
-        var w = Math.random() < 0.5 ? 'A' : 'B', lose = Math.floor(Math.random() * 10);
-        st = L.run(st, 'finishGame', { id: x.id, winner: w, sa: w === 'A' ? 11 : lose, sb: w === 'B' ? 11 : lose }, t + i).state;
+        var T = x.level === 4 ? 9 : 11, w = Math.random() < 0.5 ? 'A' : 'B', lose = Math.floor(Math.random() * T);
+        st = L.run(st, 'finishGame', { id: x.id, winner: w, sa: w === 'A' ? T : lose, sb: w === 'B' ? T : lose }, t + i).state;
       });
       store.state = st; localStorage.setItem(KEY, JSON.stringify(st)); changed(); toast('All games finished');
     }
