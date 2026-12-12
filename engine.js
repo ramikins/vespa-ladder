@@ -296,7 +296,7 @@
     },
     updateSettings: function (s, a) {
       var S = s.settings;
-      if ('streakTarget' in a) S.streakTarget = Math.max(1, Math.min(20, parseInt(a.streakTarget, 10) || 5));
+      if ('streakTarget' in a) S.streakTarget = Math.max(1, Math.min(20, parseInt(a.streakTarget, 10) || 4));
       if ('maxWinners' in a) S.maxWinners = Math.max(0, Math.min(50, parseInt(a.maxWinners, 10) || 0));
       if ('summitOnly' in a) S.summitOnly = !!a.summitOnly;
       if ('autoFill' in a) S.autoFill = !!a.autoFill;

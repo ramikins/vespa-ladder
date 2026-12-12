@@ -17,7 +17,7 @@ Add `?demo` to the address for practice mode, saved only in that browser.
 - **Courts:** 6 courts. Court 10 is The Summit court. Courts 11 to 15 are flexible and take any level.
 - **Levels:** 1 Challenger, 2 Contender, 3 Elite, 4 The Summit. Labels show the level number everywhere.
 - **Games:** one game to 11, no deuce. Both scores are required. The winner must have 11 and the other team fewer.
-- **Prizes:** 4 prizes. A player who wins 5 straight games on The Summit becomes a champion.
+- **Prizes:** 4 prizes. A player who wins 4 straight games on The Summit becomes a champion and is tagged resting until a host puts them back in line. Levels 1 to 3 play to 11; The Summit plays to 9.
 
 ## One-time setup
 1. **Supabase:** open the shared project → SQL Editor → paste `setup.sql` → Run. It only creates the new `vespa_kv` table and its policies. Existing tables and past tournaments are not touched.
